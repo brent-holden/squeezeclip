@@ -337,7 +337,7 @@ Environment: ImageMagick 7.1.2-38 (no AVIF delegate), ffmpeg 9.0.3
 (libx264/libopenh264/AAC), Ghostscript 10.07.1, GTK 4.24.2, libadwaita
 1.10.0, Python 3.15.3.
 
-- `tests/headless.sh`: **95 passed, 15 warnings in 7.44s** (exit 0), including
+- `tests/headless.sh`: **96 passed, 15 warnings in 7.44s** (exit 0), including
   the GTK smoke tests and the isolation test. The warnings are GTK/Python
   deprecation warnings, not failures. This is an X11 UI construction test;
   it is not evidence of Wayland clipboard or drag-and-drop behavior.
