@@ -1,0 +1,74 @@
+# Runs the full headless suite and builds both native packages on every
+# push and pull request.  The GUI tests get a private Xvfb and D-Bus session
+# from tests/headless.sh, never the runner's desktop.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: docker.io/library/ubuntu:26.04
+    steps:
+      - name: Install test dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            python3 python3-pytest python3-gi \
+            gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-gdkpixbuf-2.0 \
+            xvfb xauth dbus dbus-daemon \
+            imagemagick ffmpeg ghostscript \
+            desktop-file-utils appstream git ca-certificates >/dev/null
+      - uses: actions/checkout@v4
+      - name: Desktop entry and AppStream metadata
+        run: |
+          desktop-file-validate data/org.squeezeclip.SqueezeClip.desktop
+          appstreamcli validate --no-net data/org.squeezeclip.SqueezeClip.metainfo.xml
+      - name: Full suite (private Xvfb, D-Bus, HOME, XDG, no INET sockets)
+        run: tests/headless.sh
+
+  rpm:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+      - name: Install build tools
+        run: dnf install -y -q rpm-build desktop-file-utils git
+      - uses: actions/checkout@v4
+      - name: Build RPM
+        run: packaging/build-rpm.sh
+      - name: Install on a clean system and run
+        run: |
+          dnf install -y -q --setopt=install_weak_deps=False dist/squeezeclip-*.rpm
+          squeezeclip --version
+          python3 -c "import sys; sys.path.insert(0, '/usr/share/squeezeclip'); import squeezeclip; assert squeezeclip.__version__ == '0.1.0'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm
+          path: dist/*.rpm
+
+  deb:
+    runs-on: ubuntu-latest
+    container: docker.io/library/ubuntu:26.04
+    steps:
+      - name: Install build tools
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends dpkg git ca-certificates >/dev/null
+      - uses: actions/checkout@v4
+      - name: Build DEB
+        run: packaging/build-deb.sh
+      - name: Install on a clean system and run
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get install -y -qq --no-install-recommends ./dist/squeezeclip_*_all.deb >/dev/null
+          squeezeclip --version
+          python3 -c "import sys; sys.path.insert(0, '/usr/share/squeezeclip'); import squeezeclip; assert squeezeclip.__version__ == '0.1.0'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: dist/*.deb

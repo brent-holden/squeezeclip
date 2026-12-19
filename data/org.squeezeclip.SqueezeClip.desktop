@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=SqueezeClip
+GenericName=Media Optimizer
+Comment=Optimize images, videos, and PDFs without overwriting originals
+Exec=squeezeclip
+Icon=org.squeezeclip.SqueezeClip
+Terminal=false
+Categories=Graphics;
+Keywords=optimize;compress;image;video;pdf;resize;
+StartupNotify=true

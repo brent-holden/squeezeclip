@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.squeezeclip.SqueezeClip</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>SqueezeClip</name>
+  <summary>Optimize images, videos, and PDFs</summary>
+  <description>
+    <p>
+      SqueezeClip is a safe media optimizer for Fedora and GNOME. Drop images,
+      videos, or PDFs onto its window, pass files on the command line, or enable
+      an optional watched folder. It uses ImageMagick, ffmpeg, and Ghostscript
+      to produce smaller files in a separate output folder.
+    </p>
+    <p>
+      Originals are never modified. Outputs are published atomically with
+      no-clobber names, and the default policy refuses to publish a result that
+      is larger than its source. Target sizes are bounded, best-effort searches,
+      not guarantees. SqueezeClip does not monitor the clipboard automatically.
+    </p>
+  </description>
+  <launchable type="desktop-id">org.squeezeclip.SqueezeClip.desktop</launchable>
+  <url type="homepage">https://github.com/brent-holden/squeezeclip</url>
+  <url type="bugtracker">https://github.com/brent-holden/squeezeclip/issues</url>
+  <provides>
+    <binary>squeezeclip</binary>
+  </provides>
+  <releases>
+    <release version="0.1.0" date="2026-12-18"/>
+  </releases>
+  <content_rating type="oars-1.1"/>
+  <developer id="org.squeezeclip">
+    <name>SqueezeClip contributors</name>
+  </developer>
+</component>

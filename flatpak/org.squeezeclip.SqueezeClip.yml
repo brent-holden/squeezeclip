@@ -1,0 +1,44 @@
+id: org.squeezeclip.SqueezeClip
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: squeezeclip
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Optimize files anywhere the user can choose, including external drives.
+  - --filesystem=host
+  # ImageMagick, ffmpeg, and Ghostscript are host tools in the Flatpak.
+  - --talk-name=org.freedesktop.Flatpak
+  - --env=SQUEEZECLIP_HOST_EXEC=1
+
+modules:
+  - name: squeezeclip
+    buildsystem: simple
+    build-commands:
+      - install -d /app/share/squeezeclip
+      - cp -r squeezeclip /app/share/squeezeclip/
+      - find /app/share/squeezeclip -name __pycache__ -prune -exec rm -rf {} +
+      - install -Dm755 flatpak/squeezeclip.sh /app/bin/squeezeclip
+      - install -Dm644 data/org.squeezeclip.SqueezeClip.svg
+          /app/share/icons/hicolor/scalable/apps/org.squeezeclip.SqueezeClip.svg
+      - install -Dm644 data/org.squeezeclip.SqueezeClip.desktop
+          /app/share/applications/org.squeezeclip.SqueezeClip.desktop
+      - install -Dm644 data/org.squeezeclip.SqueezeClip.metainfo.xml
+          /app/share/metainfo/org.squeezeclip.SqueezeClip.metainfo.xml
+      - install -Dm644 LICENSE /app/share/licenses/squeezeclip/LICENSE
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - .git
+          - .github
+          - .pytest_cache
+          - __pycache__
+          - dist
+          - packaging
+          - site
+          - tests

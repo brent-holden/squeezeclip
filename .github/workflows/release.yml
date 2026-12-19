@@ -1,0 +1,78 @@
+# Builds the .rpm and .deb for a published GitHub release, verifies each on
+# a clean Fedora 45 / Ubuntu 26.04 system, and attaches them to the release.
+# The Flatpak bundle is built and attached separately by the maintainer:
+# its repository signing key never leaves the maintainer's machine.
+name: Release packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and attach packages to (e.g. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  rpm:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+      - name: Install build tools
+        run: dnf install -y -q rpm-build desktop-file-utils git
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Build
+        run: packaging/build-rpm.sh
+      - name: Install on a clean system and run
+        run: |
+          dnf install -y -q --setopt=install_weak_deps=False dist/squeezeclip-*.rpm
+          cd /tmp && python3 -c "import sys; sys.path.insert(0, '/usr/share/squeezeclip'); import squeezeclip; assert squeezeclip.__version__ == '0.1.0'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm
+          path: dist/*.rpm
+
+  deb:
+    runs-on: ubuntu-latest
+    container: docker.io/library/ubuntu:26.04
+    steps:
+      - name: Install build tools
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends dpkg git ca-certificates >/dev/null
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Build
+        run: packaging/build-deb.sh
+      - name: Install on a clean system and run
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get install -y -qq --no-install-recommends ./dist/squeezeclip_*_all.deb >/dev/null
+          cd /tmp && python3 -c "import sys; sys.path.insert(0, '/usr/share/squeezeclip'); import squeezeclip; assert squeezeclip.__version__ == '0.1.0'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: dist/*.deb
+
+  attach:
+    needs: [rpm, deb]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Launcher installed as /usr/bin/squeezeclip by the .rpm and .deb packages.
+export PYTHONPATH=/usr/share/squeezeclip${PYTHONPATH:+:$PYTHONPATH}
+exec /usr/bin/python3 -m squeezeclip "$@"
